@@ -46,6 +46,7 @@ Prof Clint Douglas’ research focus is at the intersection of practice developm
 
 ### Original research articles {#articles}
 
+1. White, L. B., Batterbury, A., & Douglas, C. (2026). ‘Make a Little Stamp, Tick the Boxes’: Why Nursing Specials for Delirium and Dementia Cannot Be Decided by Criteria Alone. *Journal of Advanced Nursing*, jan.70853. <https://doi.org/10.1111/jan.70853>
 1. Peet, J., Tuqiri, K., Smoother, R., Sheppard-Law, S., & Douglas, C. (2026). How is practitioner-led quality and safety improvement sustained across a whole hospital? A process evaluation of a practice development programme. *Frontiers in Health Services*, *6*, 1932480. <https://doi.org/10.3389/frhs.2026.1932480>
 2. Batterbury, A., Conway, A., Mattiussi, M., Geary, A., & Douglas, C. (2026). Mortality risk ranking after medical emergency team review: External validation and redevelopment of predictive models. *Critical Care and Resuscitation*, *28*(4), 100217. <https://doi.org/10.1016/j.ccrj.2026.100217>
 3. Douglas, C., Geary, A., & Phillips, J. (2026). How do we enable nurse-led research to flourish at the frontline? *Collegian*, *33*(4), 311–313. <https://doi.org/10.1016/j.colegn.2026.05.005>

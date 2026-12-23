@@ -44,6 +44,21 @@ jobs:
           OUT_DIR: ${{ runner.temp }}/orcid
         run: node scripts/check-orcid.js
 
+      - name: Close a review that is no longer needed
+        if: steps.check.outputs.count == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Everything a pending review proposed is now on the page (or ignored), so the
+          # pull request is obsolete: close it and remove its branch.
+          OPEN=$(gh pr list --head new-publications --state open --json number --jq '.[0].number' 2>/dev/null || true)
+          if [ -n "$OPEN" ]; then
+            gh pr close "$OPEN" --delete-branch --comment "Closing automatically: everything proposed here is already on the page (or listed in scripts/publications-ignore.json), so no review is needed."
+            echo "Closed pull request #$OPEN."
+          else
+            echo "No open review to close."
+          fi
+
       - name: Open or update the pull request
         if: steps.check.outputs.count != '0'
         env:

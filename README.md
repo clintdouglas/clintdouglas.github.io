@@ -29,7 +29,7 @@ The line at the top of *Publications* (h-index, i10-index, citations) comes from
 `.github/workflows/publications.yml` runs every Monday night. It reads the public ORCID record (0000-0003-4131-5044), finds journal articles and book chapters with a DOI that are not yet in `index.md`, drafts each from its Crossref record in the CV's reference style, inserts them at the top of the matching list on a `new-publications` branch and opens a **pull request** for review. Nothing reaches the live site until the pull request is merged.
 
 - Review the PR: check authors/title against the paper, move or delete entries that don't belong, then merge.
-- Don't want an item on the CV? Add its DOI to `scripts/publications-ignore.json` and close the PR; it won't be proposed again.
+- Don't want an item on the CV? Add its DOI to `scripts/publications-ignore.json`; the next run closes the PR itself. A PR whose entries you have meanwhile added by hand is closed automatically too.
 - Needs the repository setting *Settings → Actions → General → Allow GitHub Actions to create and approve pull requests*; without it the workflow opens an issue instead.
 - Preprints, conference talks and ORCID items without a DOI are ignored on purpose.
 - **In-press entries**: the same run looks up every reference written as `(in press)` that has a DOI. Once Crossref shows the year, volume and pages/article number, the reference is completed in place (`(in press)` → `(2026)`, `*Journal*, *vol*(issue), pages`, live DOI link) and included in the review PR with a before/after. Entries that only have a publisher placeholder (e.g. Wiley's `jan.70853`) or whose DOI is not yet registered are left alone. The same ignore list applies if you want an entry kept as it is.

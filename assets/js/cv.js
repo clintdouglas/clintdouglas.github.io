@@ -95,9 +95,9 @@
     if (items.length < 6) return;
     var prev = null;
     items.forEach(function (li) {
-      var m = li.textContent.slice(0, 260).match(/\((\d{4})\)/);
+      var m = li.textContent.slice(0, 260).match(/\((\d{4}|in press)\)/i);
       if (!m) return;
-      var year = m[1];
+      var year = /^\d{4}$/.test(m[1]) ? m[1] : 'In press';
       li.dataset.year = year;
       if (year !== prev) {
         var marker = document.createElement('li');

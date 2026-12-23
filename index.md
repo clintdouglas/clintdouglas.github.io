@@ -46,8 +46,9 @@ Prof Clint Douglas’ research focus is at the intersection of practice developm
 
 ### Original research articles {#articles}
 
-1. Douglas, C., Tuqiri, K., Smoother, R., Sheppard-Law, S., O’Hare, J., & Peet, J. (2026). Building hospital safety culture at scale: A six-year impact evaluation of a practice development programme. *BMC Health Services Research*. <https://doi.org/10.1186/s12913-026-16362-5>
-1. White, L., Batterbury, A., & Douglas, C. (2026). ‘Make a little stamp, tick the boxes’: Why nursing specials for delirium and dementia cannot be decided by criteria alone. *Journal of Advanced Nursing*. <https://doi.org/10.1111/jan.70853>
+1. Douglas, C., Tuqiri, K., Smoother, R., Sheppard-Law, S., O’Hare, J., & Peet, J. (in press). Building hospital safety culture at scale: A six-year impact evaluation of a practice development programme. *BMC Health Services Research*. <https://doi.org/10.1186/s12913-026-16362-5>
+1. Williams, S., Keogh, S., & Douglas, C. (in press). How facilitation changed paediatric pain care in a children’s emergency department: A process evaluation of the Kids Pain Collaborative hybrid type 3 implementation study. *Frontiers in Health Services*, *6*, 2042166. <https://doi.org/10.3389/frhs.2026.2042166>
+1. White, L. B., Batterbury, A., & Douglas, C. (in press). “Make a little stamp, tick the boxes”: Why nursing specials for delirium and dementia cannot be decided by criteria alone. *Journal of Advanced Nursing*. <https://doi.org/10.1111/jan.70853>
 1. Peet, J., Tuqiri, K., Smoother, R., Sheppard-Law, S., & Douglas, C. (2026). How is practitioner-led quality and safety improvement sustained across a whole hospital? A process evaluation of a practice development programme. *Frontiers in Health Services*, *6*, 1932480. <https://doi.org/10.3389/frhs.2026.1932480>
 2. Batterbury, A., Conway, A., Mattiussi, M., Geary, A., & Douglas, C. (2026). Mortality risk ranking after medical emergency team review: External validation and redevelopment of predictive models. *Critical Care and Resuscitation*, *28*(4), 100217. <https://doi.org/10.1016/j.ccrj.2026.100217>
 3. Douglas, C., Geary, A., & Phillips, J. (2026). How do we enable nurse-led research to flourish at the frontline? *Collegian*, *33*(4), 311–313. <https://doi.org/10.1016/j.colegn.2026.05.005>

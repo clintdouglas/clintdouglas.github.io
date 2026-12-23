@@ -333,7 +333,7 @@ I am accredited as a level 3 mentoring supervisor for student research projects.
 
 Supervision for 12-month clinician researcher internship. Building collaborative partnerships between clinicians with great ideas for practice improvement and experienced nurse researchers who coach and mentor them through the research process:
 
-- **2026–27** Matilda Schmidt, Lauren Minchinton, Anisha Dias Nazareth, Vanja Vulovic, and Elizabeth Grove
+- **2027–28** Matilda Schmidt, Lauren Minchinton, Anisha Dias Nazareth, Vanja Vulovic, and Elizabeth Grove
 - **2025–26** Vanessa Bushing, Khanh Nguyen, Ellen Murphy, Megan Stone, and Laura White
 - **2024–25** Hana Hoberg, Andrew Neilson, Veronica Regis, Laura Smith, and Ella Tomkins
 - **2022–23** Graeme Best, Kylie Jacobs, Yashni Kander, Mei-Yu Liu, Mandy McAlister, Emma O'Brien, and Karen Venaglia

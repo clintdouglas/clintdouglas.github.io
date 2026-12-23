@@ -279,6 +279,7 @@ As an experienced nurse academic, I have taught across the nursing curriculum an
 ## Editorial Boards and Review Panels {#editorial}
 
 - Editor, *Collegian* (2018 – current): the Australian journal of nursing practice, scholarship and research
+- Editorial board member, *BMC Health Services Research* (2026 – current)
 - Editorial board member, *International Practice Development Journal* (2021 – 2024)
 - Associate Editor, *BMC Nursing* (2016 – 2018): Service organisation, utilisation, and collaborative care
 - Peer reviewer for many journals including *International Journal of Nursing Studies*, *Journal of Advanced Nursing*, *Journal of Clinical Nursing*, *BMJ Open*, *Research in Nursing & Health*

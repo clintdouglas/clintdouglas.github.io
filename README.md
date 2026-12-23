@@ -32,6 +32,7 @@ The line at the top of *Publications* (h-index, i10-index, citations) comes from
 - Don't want an item on the CV? Add its DOI to `scripts/publications-ignore.json` and close the PR; it won't be proposed again.
 - Needs the repository setting *Settings → Actions → General → Allow GitHub Actions to create and approve pull requests*; without it the workflow opens an issue instead.
 - Preprints, conference talks and ORCID items without a DOI are ignored on purpose.
+- **In-press entries**: the same run looks up every reference written as `(in press)` that has a DOI. Once Crossref shows the year, volume and pages/article number, the reference is completed in place (`(in press)` → `(2026)`, `*Journal*, *vol*(issue), pages`, live DOI link) and included in the review PR with a before/after. Entries that only have a publisher placeholder (e.g. Wiley's `jan.70853`) or whose DOI is not yet registered are left alone. The same ignore list applies if you want an entry kept as it is.
 - Dry run locally: `node scripts/check-orcid.js` (prints what would be proposed, changes nothing).
 
 ## Files

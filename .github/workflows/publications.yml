@@ -1,8 +1,9 @@
 # Once a week, compares the ORCID record with the publications on the CV page.
 # Journal articles / book chapters with a DOI that are missing from index.md
-# are drafted from Crossref, committed to the "new-publications" branch and
-# proposed as a pull request for review. Nothing changes on the live site
-# until the pull request is merged.
+# are drafted from Crossref, and "(in press)" entries whose Crossref record
+# now has year, volume and pages are completed in place. Both are committed
+# to the "new-publications" branch and proposed as a pull request for review.
+# Nothing changes on the live site until the pull request is merged.
 #
 # Needs: Settings → Actions → General → "Allow GitHub Actions to create and
 # approve pull requests" (otherwise it falls back to opening an issue).
@@ -52,7 +53,7 @@ jobs:
           INSERTED: ${{ steps.check.outputs.inserted }}
         run: |
           set -e
-          TITLE="Review $COUNT new publication(s) found in ORCID"
+          TITLE="Review $COUNT publication update(s) from ORCID and Crossref"
           OWNER="${{ github.repository_owner }}"   # assigned so GitHub emails the author about the review
           open_issue() {
             # Reuse an open issue with the same title if there is one.
@@ -68,7 +69,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B new-publications
           git add index.md
-          git commit -m "Propose $INSERTED new publication(s) from ORCID"
+          git commit -m "Propose $INSERTED publication update(s) from ORCID and Crossref"
           git push --force origin new-publications
           OPEN=$(gh pr list --head new-publications --state open --json number --jq '.[0].number' 2>/dev/null || true)
           if [ -n "$OPEN" ]; then

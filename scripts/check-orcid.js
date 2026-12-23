@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 /* Finds publications in the ORCID record that are not yet on the CV page and
-   drafts them as APA-style entries. Run by .github/workflows/publications.yml.
+   drafts them as APA-style entries; also completes "(in press)" entries whose
+   Crossref record now carries year, volume and pages.
+   Run by .github/workflows/publications.yml.
 
    Environment:
      ORCID_ID   ORCID iD to read (public API, no key needed)
@@ -77,7 +79,7 @@ function draftEntry(cr, doi, type) {
   return { cite, year, title, journal };
 }
 
-(async () => {
+async function main() {
   const md = fs.readFileSync(INDEX, 'utf8');
   const pageDois = new Set([...md.matchAll(/doi\.org\/(10\.[^>\s)]+)/g)].map(m => normDoi(m[1])));
   const pageText = normText(md);
@@ -134,28 +136,60 @@ function draftEntry(cr, doi, type) {
   }
   proposals.sort((a, b) => String(b.year).localeCompare(String(a.year)));
 
+  // ---- "(in press)" entries already on the page: once Crossref has year + volume + pages, propose the completed reference ----
+  const updates = [];
+  for (const line of md.split('\n')) {
+    if (!/\(in press\)/i.test(line)) continue;
+    const m = line.match(/doi\.org\/(10\.[^>\s)\]]+)/);
+    if (!m) continue;
+    const doi = normDoi(m[1]);
+    if (ignoreDois.has(doi)) continue;
+    let cr;
+    try { cr = (await getJson('https://api.crossref.org/works/' + encodeURIComponent(doi))).message; } catch (e) { continue; }   // 404 = DOI not live yet
+    const neu = completeInPress(line, cr, doi);
+    if (neu && neu !== line) updates.push({ doi, old: line, neu, title: tidyTitle(cr.title && cr.title[0]) });
+  }
+  console.log('in-press entries now published: ' + updates.length);
+
   fs.mkdirSync(OUT_DIR, { recursive: true });
-  fs.writeFileSync(path.join(OUT_DIR, 'new-publications.json'), JSON.stringify(proposals, null, 2) + '\n');
+  fs.writeFileSync(path.join(OUT_DIR, 'new-publications.json'), JSON.stringify({ proposals, updates }, null, 2) + '\n');
 
   const body = [];
-  body.push('ORCID lists ' + proposals.length + ' publication' + (proposals.length === 1 ? '' : 's') + ' with a DOI that ' + (proposals.length === 1 ? 'is' : 'are') + ' not on the CV page yet. Each has been drafted from its Crossref record and inserted at the top of the matching list in `index.md`.');
-  body.push('');
-  body.push('Before merging, for each entry:');
-  body.push('- [ ] check author order, initials and the title against the published paper');
-  body.push('- [ ] move it to another list (or delete it) if it is not an original research article / book chapter');
-  body.push('');
-  for (const p of proposals) {
-    body.push('### ' + (p.title || p.doi));
-    body.push('- List: **' + p.list + '**  ·  DOI: https://doi.org/' + p.doi + '  ·  [ORCID record](' + p.orcid + ')');
-    body.push(p.cite ? '- Drafted entry: `' + p.cite + '`' : '- Could not fetch the Crossref record (' + p.error + '); add it by hand.');
+  if (proposals.length) {
+    body.push('ORCID lists ' + proposals.length + ' publication' + (proposals.length === 1 ? '' : 's') + ' with a DOI that ' + (proposals.length === 1 ? 'is' : 'are') + ' not on the CV page yet. Each has been drafted from its Crossref record and inserted at the top of the matching list in `index.md`.');
     body.push('');
+    body.push('Before merging, for each new entry:');
+    body.push('- [ ] check author order, initials and the title against the published paper');
+    body.push('- [ ] move it to another list (or delete it) if it is not an original research article / book chapter');
+    body.push('');
+    for (const p of proposals) {
+      body.push('### ' + (p.title || p.doi));
+      body.push('- List: **' + p.list + '**  ·  DOI: https://doi.org/' + p.doi + '  ·  [ORCID record](' + p.orcid + ')');
+      body.push(p.cite ? '- Drafted entry: `' + p.cite + '`' : '- Could not fetch the Crossref record (' + p.error + '); add it by hand.');
+      body.push('');
+    }
   }
-  body.push('Not wanted on the CV? Add its DOI to `scripts/publications-ignore.json` and close this pull request; it will not be proposed again.');
+  if (updates.length) {
+    body.push('## Now published (listed as "in press")');
+    body.push('');
+    body.push('Crossref now has the year, volume and pages for ' + (updates.length === 1 ? 'this entry' : 'these entries') + '; the reference has been completed in place. Check the details against the journal before merging.');
+    body.push('');
+    for (const u of updates) {
+      body.push('### ' + (u.title || u.doi));
+      body.push('- Was: `' + u.old.replace(/^\d+\.\s*/, '') + '`');
+      body.push('- Now: `' + u.neu.replace(/^\d+\.\s*/, '') + '`');
+      body.push('');
+    }
+  }
+  body.push('Not wanted? Add the DOI to `scripts/publications-ignore.json` and close this pull request; it will not be proposed again.');
   fs.writeFileSync(path.join(OUT_DIR, 'pr-body.md'), body.join('\n') + '\n');
 
   let inserted = 0;
-  if (MODE === 'write' && proposals.some(p => p.cite)) {
+  if (MODE === 'write' && (proposals.some(p => p.cite) || updates.length)) {
     let out = md;
+    for (const u of updates) {
+      if (out.includes(u.old)) { out = out.replace(u.old, u.neu); inserted++; }
+    }
     for (const p of proposals.filter(x => x.cite).reverse()) {
       const heading = TARGETS[p.type].heading;
       const at = out.indexOf(heading);
@@ -169,5 +203,30 @@ function draftEntry(cr, doi, type) {
   }
 
   proposals.forEach(p => console.log(' - [' + p.list + '] ' + (p.cite || p.title + ' (' + p.error + ')')));
-  if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, 'count=' + proposals.length + '\ninserted=' + inserted + '\n');
-})().catch(e => { console.error('check-orcid: ' + e.message); process.exit(1); });
+  updates.forEach(u => console.log(' - [now published] ' + u.neu.replace(/^\d+\.\s*/, '')));
+  const count = proposals.length + updates.length;
+  if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, 'count=' + count + '\ninserted=' + inserted + '\n');
+}
+
+/* Rewrite one "(in press)" reference line with the final details from its Crossref record.
+   Keeps the author/title part as written; rebuilds "*Journal*, *vol*(issue), pages. <doi>".
+   Returns null when the record is not final yet (no year, volume or pages). */
+function completeInPress(line, cr, doi) {
+  const year = cr.issued && cr.issued['date-parts'] && cr.issued['date-parts'][0] && cr.issued['date-parts'][0][0];
+  const vol = cr.volume;
+  let pages = cr.page || cr['article-number'] || '';
+  if (/^[a-z]+\.\d+$/i.test(String(pages))) pages = '';   // publisher placeholder such as Wiley's "jan.70853" (real e-locators are numeric or e-prefixed)
+  if (!year || !vol || !pages) return null;
+  const linkAt = Math.max(line.lastIndexOf(' <http'), line.lastIndexOf(' [http'));
+  if (linkAt === -1) return null;
+  const head = line.slice(0, linkAt);
+  const re = /\*([^*]*[A-Za-z][^*]*)\*/g;                 // the journal is the last italic span with letters before the link
+  let m, journal = null;
+  while ((m = re.exec(head))) journal = m;
+  if (!journal) return null;
+  const before = head.slice(0, journal.index).replace(/\(in press\)/i, '(' + year + ')');
+  return before + '*' + journal[1] + '*, *' + vol + '*' + (cr.issue ? '(' + cr.issue + ')' : '') + ', ' + String(pages).replace(/-/g, '–') + '. <https://doi.org/' + doi + '>';
+}
+
+module.exports = { completeInPress };
+if (require.main === module) main().catch(e => { console.error('check-orcid: ' + e.message); process.exit(1); });

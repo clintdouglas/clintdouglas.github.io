@@ -53,10 +53,11 @@ jobs:
         run: |
           set -e
           TITLE="Review $COUNT new publication(s) found in ORCID"
+          OWNER="${{ github.repository_owner }}"   # assigned so GitHub emails the author about the review
           open_issue() {
             # Reuse an open issue with the same title if there is one.
             NUM=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number' 2>/dev/null || true)
-            if [ -n "$NUM" ]; then gh issue edit "$NUM" --body-file "$1"; echo "Updated issue #$NUM."; else gh issue create --title "$TITLE" --body-file "$1"; echo "Opened an issue."; fi
+            if [ -n "$NUM" ]; then gh issue edit "$NUM" --body-file "$1"; echo "Updated issue #$NUM."; else gh issue create --title "$TITLE" --body-file "$1" --assignee "$OWNER"; echo "Opened an issue."; fi
           }
           if [ "${INSERTED:-0}" = "0" ] || git diff --quiet -- index.md; then
             echo "Nothing could be drafted into index.md (Crossref lookups failed); reporting as an issue."
@@ -73,7 +74,7 @@ jobs:
           if [ -n "$OPEN" ]; then
             gh pr edit "$OPEN" --title "$TITLE" --body-file "$OUT_DIR/pr-body.md"
             echo "Updated the open pull request #$OPEN."
-          elif gh pr create --base main --head new-publications --title "$TITLE" --body-file "$OUT_DIR/pr-body.md"; then
+          elif gh pr create --base main --head new-publications --title "$TITLE" --body-file "$OUT_DIR/pr-body.md" --assignee "$OWNER"; then
             echo "Opened a pull request."
           else
             echo "Could not open a pull request (enable 'Allow GitHub Actions to create and approve pull requests' in Settings → Actions). Opening an issue instead."
